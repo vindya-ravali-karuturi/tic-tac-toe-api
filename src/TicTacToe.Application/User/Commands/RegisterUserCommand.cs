@@ -1,15 +1,23 @@
-﻿using MediatR;
+﻿using AutoMapper;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
+using TicTacToe.Application.Context;
 
 namespace TicTacToe.Application.User.Commands
 {
-    public record RegisterUserCommand : IRequest<Unit>;
+    public record RegisterUserCommand(RegisterUserDto User) : IRequest<Unit>;
 
-    public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, Unit>
+    public class RegisterUserCommandHandler(IEntityContext entityContext, IMapper mapper) : IRequestHandler<RegisterUserCommand, Unit>
     {
-        public Task<Unit> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
         {
+            var user  = mapper.Map<Domain.Entities.User>(request.User);
 
-            return Task.FromResult(Unit.Value);
+            entityContext.Users.Add(user);
+            await entityContext.SaveChangesAsync(cancellationToken);
+
+            return Unit.Value;
         }
     }
 }

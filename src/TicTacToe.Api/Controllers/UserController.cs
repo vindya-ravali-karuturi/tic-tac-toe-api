@@ -1,6 +1,8 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using TicTacToe.Application.User;
 using TicTacToe.Application.User.Commands;
+
 
 namespace TicTacToe.Api.Controllers
 {
@@ -16,16 +18,16 @@ namespace TicTacToe.Api.Controllers
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> RegisterUser()
+        public async Task<IActionResult> RegisterUser([FromBody] RegisterUserDto user)
         {
-            var response = await _mediator.Send(new RegisterUserCommand());
+            var response = await _mediator.Send(new RegisterUserCommand(user));
             return Ok("User registered successfully");
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> LoginUser()
+        public async Task<IActionResult> LoginUser([FromBody] LoginUserDto user)
         {
-            var response = await _mediator.Send(new RegisterUserCommand());
+            var response = await _mediator.Send(new LoginUserCommand(user));
             return Ok("User Logged in successfully");
         }
     }

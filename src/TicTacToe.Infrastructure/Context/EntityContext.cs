@@ -1,11 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using TicTacToe.Application.Context;
 using TicTacToe.Domain.Entities;
 using TicTacToe.Domain.Interfaces;
 
 namespace TicTacToe.Infrastructure.Context
 {
-    public class EntityContext : DbContext
+    public class EntityContext : DbContext, IEntityContext
     {
         public EntityContext(DbContextOptions<EntityContext> options) : base(options)
         {

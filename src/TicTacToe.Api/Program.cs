@@ -1,21 +1,24 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Reflection;
-using TicTacToe.Application.User.Commands;
+using TicTacToe.Api.Filters;
+using TicTacToe.Application;
+using TicTacToe.Application.Context;
 using TicTacToe.Infrastructure.Context;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers((options) =>
+{
+   options.Filters.Add<ApiExceptionFilterAttribute>();
+});
+
 builder.Services.AddDbContext<EntityContext>(opt =>
     opt.UseSqlServer(builder.Configuration.GetConnectionString("Entities")));
-builder.Services.AddMediatR(cfg =>
-{
-    cfg.RegisterServicesFromAssembly(typeof(RegisterUserCommandHandler).Assembly);
-});
+
+builder.Services.AddScoped<IEntityContext>(provider => provider.GetRequiredService<EntityContext>());
+
+builder.Services.AddApplicationLayer();
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
