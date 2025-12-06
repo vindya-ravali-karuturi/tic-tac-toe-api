@@ -1,7 +1,5 @@
 ﻿using AutoMapper;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
-using System.ComponentModel.DataAnnotations;
 using TicTacToe.Application.Context;
 
 namespace TicTacToe.Application.User.Commands

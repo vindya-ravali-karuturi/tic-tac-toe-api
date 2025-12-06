@@ -1,7 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.EntityFrameworkCore;
-using System.ComponentModel.DataAnnotations;
 using TicTacToe.Application.Exceptions;
 
 namespace TicTacToe.Api.Filters
@@ -16,6 +14,7 @@ namespace TicTacToe.Api.Filters
             {
                 { typeof(EntityNotFoundException), HandleNotFoundException },
                 { typeof(UnauthorizedAccessException), HandleUnauthorizedAccessException },
+                { typeof(ValidationException), HandleValidationException }
             };
         }
 
@@ -81,6 +80,18 @@ namespace TicTacToe.Api.Filters
             {
                 StatusCode = StatusCodes.Status500InternalServerError
             };
+            context.ExceptionHandled = true;
+        }
+
+        private static void HandleValidationException(ExceptionContext context)
+        {
+            var exception = context.Exception as ValidationException;
+            var details = new ValidationProblemDetails(exception.Errors)
+            {
+                Type = "ValidationError"
+            };
+
+            context.Result = new BadRequestObjectResult(details);
             context.ExceptionHandled = true;
         }
     }

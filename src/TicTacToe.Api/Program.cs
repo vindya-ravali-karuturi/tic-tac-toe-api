@@ -1,24 +1,54 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 using TicTacToe.Api.Filters;
 using TicTacToe.Application;
-using TicTacToe.Application.Context;
+using TicTacToe.Infrastructure;
 using TicTacToe.Infrastructure.Context;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
 
 builder.Services.AddControllers((options) =>
 {
    options.Filters.Add<ApiExceptionFilterAttribute>();
 });
 
-builder.Services.AddDbContext<EntityContext>(opt =>
-    opt.UseSqlServer(builder.Configuration.GetConnectionString("Entities")));
-
-builder.Services.AddScoped<IEntityContext>(provider => provider.GetRequiredService<EntityContext>());
-
+builder.Services.AddInfrastructureLayer(builder.Configuration);
+// Application Layer where validators, handlers, and mappings are registered
 builder.Services.AddApplicationLayer();
+
+// CORS Configuration
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CorsPolicy", policy =>
+    {
+        policy
+            .WithOrigins(builder.Configuration.GetSection("AllowedOrigins").Get<string[]>())
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
+// JWT Authentication
+var jwtSettings = builder.Configuration.GetSection("JwtSettings");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            ValidIssuer = jwtSettings["Issuer"],
+            ValidAudience = jwtSettings["Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtSettings["Key"]))
+        };
+    });
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
@@ -42,6 +72,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
+app.UseCors("CorsPolicy");
 
 app.MapControllers();
 

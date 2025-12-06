@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using MediatR;
+using ValidationException = TicTacToe.Application.Exceptions.ValidationException;
 
 namespace TicTacToe.Application.Pipeline
 {

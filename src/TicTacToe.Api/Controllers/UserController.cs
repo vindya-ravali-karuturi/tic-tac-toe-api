@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TicTacToe.Application.User;
 using TicTacToe.Application.User.Commands;
+using TicTacToe.Application.User.Contracts;
 
 
 namespace TicTacToe.Api.Controllers
@@ -25,10 +26,10 @@ namespace TicTacToe.Api.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> LoginUser([FromBody] LoginUserDto user)
+        public async Task<ActionResult<LoginResponseDto>> LoginUser([FromBody] LoginUserDto user)
         {
             var response = await _mediator.Send(new LoginUserCommand(user));
-            return Ok("User Logged in successfully");
+            return Ok(response);
         }
     }
 }
