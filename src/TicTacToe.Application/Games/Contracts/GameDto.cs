@@ -21,5 +21,6 @@ namespace TicTacToe.Application.Games.Contracts
 
         public UserDto? CreatedByUser { get; set; }
         public List<GamePlayerDto> GamePlayers { get; set; } = new List<GamePlayerDto>();
+        public List<GameMoveDto> GameMoves { get; set; } = new List<GameMoveDto>();
     }
 }

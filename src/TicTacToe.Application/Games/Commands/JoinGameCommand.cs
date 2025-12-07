@@ -1,16 +1,19 @@
-﻿using MediatR;
+﻿using AutoMapper;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using TicTacToe.Application.Context;
 using TicTacToe.Application.Exceptions;
+using TicTacToe.Application.Games.Contracts;
+using TicTacToe.Application.Interfaces;
 using TicTacToe.Domain.Entities;
 
 namespace TicTacToe.Application.Games.Commands
 {
-    public record JoinGameCommand(Guid UserId, Guid GameId) : IRequest<Unit>;
+    public record JoinGameCommand(Guid UserId, Guid GameId) : IRequest<GameDto>;
 
-    public class JoinGameCommandHandler(IEntityContext entityContext) : IRequestHandler<JoinGameCommand, Unit>
+    public class JoinGameCommandHandler(IEntityContext entityContext, IMapper mapper, IHubNotifier hubNotifier) : IRequestHandler<JoinGameCommand, GameDto>
     {
-        public async Task<Unit> Handle(JoinGameCommand request, CancellationToken cancellationToken)
+        public async Task<GameDto> Handle(JoinGameCommand request, CancellationToken cancellationToken)
         {
             var game = await entityContext.Game.Include(g => g.GamePlayers).FirstOrDefaultAsync(g => g.Id == request.GameId, cancellationToken);
 
@@ -19,10 +22,33 @@ namespace TicTacToe.Application.Games.Commands
                 throw new EntityNotFoundException(nameof(Game), $"{request.GameId}");
             }
 
-            var firstPlayer = game.GamePlayers.FirstOrDefault();
-            if (firstPlayer != null && firstPlayer.UserId == request.UserId)
+            var existingPlayer = game.GamePlayers.FirstOrDefault(gp => gp.UserId == request.UserId);
+
+            if (existingPlayer != null)
             {
                 throw new InvalidOperationException("User is already a player in the game.");
+            }
+
+            var currentUserGames = await entityContext.GamePlayer.Include(gp => gp.Game)
+                    .Where(gp => gp.UserId == request.UserId && gp.Game.Status == GameStatus.InProgress)
+                    .ToListAsync(cancellationToken);
+
+            if (currentUserGames.Count > 0)
+            {
+                throw new InvalidOperationException("User already playing another game");
+            }
+
+            var firstPlayer = game.GamePlayers.FirstOrDefault();
+
+            if (firstPlayer != null)
+            {
+                var fetchUserGames = await entityContext.GamePlayer.Include(gp => gp.Game)
+                    .Where(gp => gp.UserId == firstPlayer.UserId && gp.Game.Status == GameStatus.InProgress)
+                    .ToListAsync(cancellationToken);
+                if (fetchUserGames.Any())
+                {
+                    throw new InvalidOperationException("User is already playing another game.");
+                }
             }
             
             var secondPlayerSymbol = firstPlayer != null && firstPlayer.Symbol == Symbol.X ? Symbol.O : Symbol.X;
@@ -33,8 +59,10 @@ namespace TicTacToe.Application.Games.Commands
                 Symbol = secondPlayerSymbol
             };
             entityContext.GamePlayer.Add(newPlayer);
+            game.Status = GameStatus.InProgress;
             await entityContext.SaveChangesAsync(cancellationToken);
-            return Unit.Value;
+            await hubNotifier.NotifyGameStarted(game.CreatedByUserId.ToString(), game.Id.ToString());
+            return mapper.Map<GameDto>(game);
         }
     }
 }

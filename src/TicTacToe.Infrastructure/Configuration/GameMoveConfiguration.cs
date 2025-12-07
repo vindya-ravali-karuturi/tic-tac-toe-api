@@ -11,7 +11,7 @@ namespace TicTacToe.Infrastructure.Configuration
             builder.HasKey(gm => gm.Id);
 
             builder.HasOne(gm => gm.Game)
-                .WithMany(g => g.Moves)
+                .WithMany(g => g.GameMoves)
                 .HasForeignKey(gm => gm.GameId)
                 .OnDelete(DeleteBehavior.Cascade);
 

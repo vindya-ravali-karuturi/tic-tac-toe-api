@@ -11,6 +11,8 @@ namespace TicTacToe.Domain.Constants
         public static class SignalREvents
         {
             public const string GameCreated = "GameCreated";
+            public const string MoveMade = "MoveMade";
+            public const string GameStarted = "GameStarted";
         }
     }
 }

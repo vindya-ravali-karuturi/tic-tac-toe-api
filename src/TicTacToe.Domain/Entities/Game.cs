@@ -14,7 +14,7 @@ namespace TicTacToe.Domain.Entities
         public User? CurrentTurnUser { get; set; }
         public User? WinnerUser { get; set; }
         public ICollection<GamePlayer> GamePlayers { get; set; } = new List<GamePlayer>();
-        public ICollection<GameMove> Moves { get; set; } = new List<GameMove>();
+        public ICollection<GameMove> GameMoves { get; set; } = new List<GameMove>();
     }
 
     public enum GameStatus

@@ -191,7 +191,7 @@ namespace TicTacToe.Infrastructure.Migrations
             modelBuilder.Entity("TicTacToe.Domain.Entities.GameMove", b =>
                 {
                     b.HasOne("TicTacToe.Domain.Entities.Game", "Game")
-                        .WithMany("Moves")
+                        .WithMany("GameMoves")
                         .HasForeignKey("GameId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -228,9 +228,9 @@ namespace TicTacToe.Infrastructure.Migrations
 
             modelBuilder.Entity("TicTacToe.Domain.Entities.Game", b =>
                 {
-                    b.Navigation("GamePlayers");
+                    b.Navigation("GameMoves");
 
-                    b.Navigation("Moves");
+                    b.Navigation("GamePlayers");
                 });
 
             modelBuilder.Entity("TicTacToe.Domain.Entities.User", b =>

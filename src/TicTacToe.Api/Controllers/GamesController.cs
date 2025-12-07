@@ -20,6 +20,13 @@ namespace TicTacToe.Api.Controllers
             _mediator = mediator;
         }
 
+        [HttpGet("{gameId}")]
+        public async Task<ActionResult<GameDto>> GetGameById(Guid gameId)
+        {
+            var response = await _mediator.Send(new GetGameByIdQuery(gameId));
+            return Ok(response);
+        }
+
         [HttpPost]
         public async Task<ActionResult<GameDto>> CreateGame([FromBody] GameDto game)
         {
@@ -38,6 +45,13 @@ namespace TicTacToe.Api.Controllers
         public async Task<ActionResult<List<GameDto>>> JoinGame([FromBody] Guid userId, Guid gameId)
         {
             var response = await _mediator.Send(new JoinGameCommand(userId, gameId));
+            return Ok(response);
+        }
+
+        [HttpPost("{gameId}/move")]
+        public async Task<ActionResult<GameDto>> MakeMove([FromBody] MakeMoveDto moveDto, Guid gameId)
+        {
+            var response = await _mediator.Send(new MakeMoveCommand(moveDto, gameId));
             return Ok(response);
         }
     }
