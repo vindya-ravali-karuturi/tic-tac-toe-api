@@ -13,6 +13,10 @@ namespace TicTacToe.Infrastructure.Context
         }
 
         public DbSet<User> Users { get; set; }
+        public DbSet<Game> Game { get; set; }
+        public DbSet<GamePlayer> GamePlayer { get; set; }
+        public DbSet<GameMove> GameMove { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(EntityContext).Assembly);

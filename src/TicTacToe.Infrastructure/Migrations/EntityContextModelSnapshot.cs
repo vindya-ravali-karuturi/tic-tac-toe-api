@@ -22,6 +22,111 @@ namespace TicTacToe.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("TicTacToe.Domain.Entities.Game", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CurrentTurnUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("WinnerUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("CurrentTurnUserId");
+
+                    b.HasIndex("WinnerUserId");
+
+                    b.ToTable("Game");
+                });
+
+            modelBuilder.Entity("TicTacToe.Domain.Entities.GameMove", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("GameId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Symbol")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("GameId", "Position")
+                        .IsUnique();
+
+                    b.ToTable("GameMove");
+                });
+
+            modelBuilder.Entity("TicTacToe.Domain.Entities.GamePlayer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("GameId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Symbol")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("GameId", "Symbol")
+                        .IsUnique();
+
+                    b.ToTable("GamePlayer");
+                });
+
             modelBuilder.Entity("TicTacToe.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -55,6 +160,86 @@ namespace TicTacToe.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("TicTacToe.Domain.Entities.Game", b =>
+                {
+                    b.HasOne("TicTacToe.Domain.Entities.User", "CreatedByUser")
+                        .WithMany("CreatedGames")
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TicTacToe.Domain.Entities.User", "CurrentTurnUser")
+                        .WithMany()
+                        .HasForeignKey("CurrentTurnUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TicTacToe.Domain.Entities.User", "WinnerUser")
+                        .WithMany()
+                        .HasForeignKey("WinnerUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("CurrentTurnUser");
+
+                    b.Navigation("WinnerUser");
+                });
+
+            modelBuilder.Entity("TicTacToe.Domain.Entities.GameMove", b =>
+                {
+                    b.HasOne("TicTacToe.Domain.Entities.Game", "Game")
+                        .WithMany("Moves")
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TicTacToe.Domain.Entities.User", "User")
+                        .WithMany("Moves")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Game");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TicTacToe.Domain.Entities.GamePlayer", b =>
+                {
+                    b.HasOne("TicTacToe.Domain.Entities.Game", "Game")
+                        .WithMany("GamePlayers")
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TicTacToe.Domain.Entities.User", "User")
+                        .WithMany("GamePlayers")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Game");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TicTacToe.Domain.Entities.Game", b =>
+                {
+                    b.Navigation("GamePlayers");
+
+                    b.Navigation("Moves");
+                });
+
+            modelBuilder.Entity("TicTacToe.Domain.Entities.User", b =>
+                {
+                    b.Navigation("CreatedGames");
+
+                    b.Navigation("GamePlayers");
+
+                    b.Navigation("Moves");
                 });
 #pragma warning restore 612, 618
         }
