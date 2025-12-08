@@ -8,7 +8,7 @@ using TicTacToe.Application.Games.Queries;
 
 namespace TicTacToe.Api.Controllers
 {
-    // [Authorize]
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class GamesController : ControllerBase

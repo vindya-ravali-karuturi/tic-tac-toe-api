@@ -13,6 +13,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TicTacToe.Infrastructure", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TicTacToe.Domain", "src\TicTacToe.Domain\TicTacToe.Domain.csproj", "{AFEE05CB-5742-4377-9F1B-0A19876BD3D8}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{73505899-3202-41E7-BC5E-94C287AAF46E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TicTacToe.Tests", "tests\TicTacToe.Tests\TicTacToe.Tests.csproj", "{F4654664-068A-42C8-895F-AC7857060956}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -35,6 +39,10 @@ Global
 		{AFEE05CB-5742-4377-9F1B-0A19876BD3D8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AFEE05CB-5742-4377-9F1B-0A19876BD3D8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AFEE05CB-5742-4377-9F1B-0A19876BD3D8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F4654664-068A-42C8-895F-AC7857060956}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4654664-068A-42C8-895F-AC7857060956}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4654664-068A-42C8-895F-AC7857060956}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4654664-068A-42C8-895F-AC7857060956}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -44,6 +52,7 @@ Global
 		{D56F8A9D-017C-4952-9B40-5DB3F9090228} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{06C1F60A-F220-4C97-A7EF-7FB70F49F281} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{AFEE05CB-5742-4377-9F1B-0A19876BD3D8} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{F4654664-068A-42C8-895F-AC7857060956} = {73505899-3202-41E7-BC5E-94C287AAF46E}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {F07484C5-0B49-4E44-AC5E-D18497745221}

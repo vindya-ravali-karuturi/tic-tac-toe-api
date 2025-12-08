@@ -29,7 +29,14 @@ namespace TicTacToe.Application.User.Commands
             }
 
             user.IsLoggedIn = true;
-            await entityContext.SaveChangesAsync(cancellationToken);
+            try
+            {
+                await entityContext.SaveChangesAsync(cancellationToken);
+            }
+            catch (Exception ex) {
+                throw ex;
+            }
+           
 
             var token = tokenGeneratorService.GenerateJwtToken(user, configuration);
 
