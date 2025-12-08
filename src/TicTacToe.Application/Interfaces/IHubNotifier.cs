@@ -9,7 +9,7 @@ namespace TicTacToe.Application.Interfaces
     public interface IHubNotifier
     {
         Task NotifyGameCreated();
-        Task NotifyMove(string[] guids);
+        Task NotifyMove(string[] guids, int[]? winner);
         Task NotifyGameStarted(string guid, string gameId);
     }
 }

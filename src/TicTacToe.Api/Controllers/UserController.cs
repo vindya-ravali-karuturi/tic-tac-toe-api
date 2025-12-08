@@ -31,5 +31,12 @@ namespace TicTacToe.Api.Controllers
             var response = await _mediator.Send(new LoginUserCommand(user));
             return Ok(response);
         }
+
+        [HttpPost("{userId}/logout")]
+        public async Task<ActionResult<bool>> LogoutUser(string userId)
+        {
+            var response = await _mediator.Send(new LogoutUserCommand(userId));
+            return Ok(response);
+        }
     }
 }

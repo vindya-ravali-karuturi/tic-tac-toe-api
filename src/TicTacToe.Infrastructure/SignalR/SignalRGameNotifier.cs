@@ -20,9 +20,9 @@ namespace TicTacToe.Infrastructure.SignalR
             return _hubContext.Clients.All.SendAsync(TicTacToe.Domain.Constants.SignalR.SignalREvents.GameCreated);
         }
 
-        public Task NotifyMove(string[] guids)
+        public Task NotifyMove(string[] guids, int[]? winner)
         {
-            return _hubContext.Clients.Users(guids).SendAsync(TicTacToe.Domain.Constants.SignalR.SignalREvents.MoveMade);
+            return _hubContext.Clients.Users(guids).SendAsync(TicTacToe.Domain.Constants.SignalR.SignalREvents.MoveMade, winner);
         }
 
         public Task NotifyGameStarted(string guid, string gameId)

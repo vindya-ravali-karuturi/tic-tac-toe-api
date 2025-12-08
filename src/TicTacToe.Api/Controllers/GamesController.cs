@@ -54,5 +54,12 @@ namespace TicTacToe.Api.Controllers
             var response = await _mediator.Send(new MakeMoveCommand(moveDto, gameId));
             return Ok(response);
         }
+
+        [HttpPost("{gameId}/user/{userId}/exit")]
+        public async Task<ActionResult<GameDto>> ExitGame(Guid gameId, Guid userId)
+        {
+            var response = await _mediator.Send(new ExitGameCommand(gameId, userId));
+            return Ok(response);
+        }
     }
 }

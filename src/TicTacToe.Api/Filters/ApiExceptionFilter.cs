@@ -14,7 +14,8 @@ namespace TicTacToe.Api.Filters
             {
                 { typeof(EntityNotFoundException), HandleNotFoundException },
                 { typeof(UnauthorizedAccessException), HandleUnauthorizedAccessException },
-                { typeof(ValidationException), HandleValidationException }
+                { typeof(ValidationException), HandleValidationException },
+                { typeof(OperationInValidException), HandleOperationInvalidException }
             };
         }
 
@@ -92,6 +93,25 @@ namespace TicTacToe.Api.Filters
             };
 
             context.Result = new BadRequestObjectResult(details);
+            context.ExceptionHandled = true;
+        }
+
+        private static void HandleOperationInvalidException(ExceptionContext context)
+        {
+            var exception = context.Exception as OperationInValidException;
+            var details = new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = exception.Message,
+                Type = "OperationInvalid",
+                Detail = exception.Message
+            };
+
+            context.Result = new ObjectResult(details)
+            {
+                StatusCode = StatusCodes.Status409Conflict
+            };
+
             context.ExceptionHandled = true;
         }
     }

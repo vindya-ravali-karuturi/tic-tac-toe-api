@@ -28,6 +28,9 @@ namespace TicTacToe.Application.User.Commands
                 throw new UnauthorizedAccessException("Invalid email or password");
             }
 
+            user.IsLoggedIn = true;
+            await entityContext.SaveChangesAsync(cancellationToken);
+
             var token = tokenGeneratorService.GenerateJwtToken(user, configuration);
 
             return new LoginResponseDto()

@@ -11,7 +11,7 @@ namespace TicTacToe.Application.User.Commands
         public async Task<Unit> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
         {
             var user  = mapper.Map<Domain.Entities.User>(request.User);
-
+            user.IsLoggedIn = false;
             entityContext.Users.Add(user);
             await entityContext.SaveChangesAsync(cancellationToken);
 

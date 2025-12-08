@@ -21,37 +21,8 @@ namespace TicTacToe.Application.Games.Commands
             {
                 throw new EntityNotFoundException(nameof(Game), $"{request.GameId}");
             }
-
-            var existingPlayer = game.GamePlayers.FirstOrDefault(gp => gp.UserId == request.UserId);
-
-            if (existingPlayer != null)
-            {
-                throw new InvalidOperationException("User is already a player in the game.");
-            }
-
-            var currentUserGames = await entityContext.GamePlayer.Include(gp => gp.Game)
-                    .Where(gp => gp.UserId == request.UserId && gp.Game.Status == GameStatus.InProgress)
-                    .ToListAsync(cancellationToken);
-
-            if (currentUserGames.Count > 0)
-            {
-                throw new InvalidOperationException("User already playing another game");
-            }
-
-            var firstPlayer = game.GamePlayers.FirstOrDefault();
-
-            if (firstPlayer != null)
-            {
-                var fetchUserGames = await entityContext.GamePlayer.Include(gp => gp.Game)
-                    .Where(gp => gp.UserId == firstPlayer.UserId && gp.Game.Status == GameStatus.InProgress)
-                    .ToListAsync(cancellationToken);
-                if (fetchUserGames.Any())
-                {
-                    throw new InvalidOperationException("User is already playing another game.");
-                }
-            }
             
-            var secondPlayerSymbol = firstPlayer != null && firstPlayer.Symbol == Symbol.X ? Symbol.O : Symbol.X;
+            var secondPlayerSymbol = await ValidateUserCanGame(game, request, cancellationToken);
             var newPlayer = new GamePlayer
             {
                 GameId = game.Id,
@@ -63,6 +34,40 @@ namespace TicTacToe.Application.Games.Commands
             await entityContext.SaveChangesAsync(cancellationToken);
             await hubNotifier.NotifyGameStarted(game.CreatedByUserId.ToString(), game.Id.ToString());
             return mapper.Map<GameDto>(game);
+        }
+
+        private async Task<Symbol> ValidateUserCanGame(Game game, JoinGameCommand request, CancellationToken cancellationToken)
+        {
+            var existingPlayer = game.GamePlayers.FirstOrDefault(gp => gp.UserId == request.UserId);
+
+            if (existingPlayer != null)
+            {
+                throw new OperationInValidException("User is already a player in the game.");
+            }
+
+            var currentUserGames = await entityContext.GamePlayer.Include(gp => gp.Game)
+                    .Where(gp => gp.UserId == request.UserId && gp.Game.Status == GameStatus.InProgress)
+                    .ToListAsync(cancellationToken);
+
+            if (currentUserGames.Count > 0)
+            {
+                throw new OperationInValidException("User already playing another game");
+            }
+
+            var firstPlayer = game.GamePlayers.FirstOrDefault();
+
+            if (firstPlayer != null)
+            {
+                var fetchUserGames = await entityContext.GamePlayer.Include(gp => gp.Game)
+                    .Where(gp => gp.UserId == firstPlayer.UserId && gp.Game.Status == GameStatus.InProgress)
+                    .ToListAsync(cancellationToken);
+                if (fetchUserGames.Any())
+                {
+                    throw new OperationInValidException("User is already playing another game.");
+                }
+            }
+            var secondPlayerSymbol = firstPlayer != null && firstPlayer.Symbol == Symbol.X ? Symbol.O : Symbol.X;
+            return secondPlayerSymbol;
         }
     }
 }
