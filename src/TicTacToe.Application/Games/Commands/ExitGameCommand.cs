@@ -20,15 +20,20 @@ namespace TicTacToe.Application.Games.Commands
         {
             var game = await entityContext.Game.Include(g => g.GamePlayers).FirstOrDefaultAsync(g => g.Id == request.GameId, cancellationToken);
 
+            // Validate game existence
             if (game == null)
             {
                 throw new EntityNotFoundException(nameof(game), request.GameId.ToString());
             }
+
+            // Validate player existence in the game
             var player = game.GamePlayers.FirstOrDefault(gp => gp.UserId == request.UserId);
             if (player == null)
             {
                 throw new EntityNotFoundException("Player not found in the game", request.UserId.ToString());
             }
+
+            // Set the opponent as the winner
             var opponent = game.GamePlayers.FirstOrDefault(gp => gp.UserId != request.UserId);
             game.WinnerUserId = opponent != null ? opponent.UserId : null;
             game.Status = GameStatus.Completed;

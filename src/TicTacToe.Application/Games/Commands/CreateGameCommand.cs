@@ -16,8 +16,10 @@ namespace TicTacToe.Application.Games.Commands
         {
             var game = mapper.Map<Game>(request.game);
             
+            // add game
             entityContext.Game.Add(game);
 
+            // add game player for the creator
             var gamePlayer = new GamePlayer
             {
                 GameId = game.Id,

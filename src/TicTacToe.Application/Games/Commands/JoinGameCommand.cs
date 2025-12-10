@@ -17,6 +17,7 @@ namespace TicTacToe.Application.Games.Commands
         {
             var game = await entityContext.Game.Include(g => g.GamePlayers).FirstOrDefaultAsync(g => g.Id == request.GameId, cancellationToken);
 
+            // Validate game existence and status
             if (game == null || game.Status != GameStatus.WaitingForPlayers)
             {
                 throw new EntityNotFoundException(nameof(Game), $"{request.GameId}");
@@ -32,6 +33,7 @@ namespace TicTacToe.Application.Games.Commands
             entityContext.GamePlayer.Add(newPlayer);
             game.Status = GameStatus.InProgress;
             await entityContext.SaveChangesAsync(cancellationToken);
+            // Notify via hub that the game has started
             await hubNotifier.NotifyGameStarted(game.CreatedByUserId.ToString(), game.Id.ToString());
             return mapper.Map<GameDto>(game);
         }
@@ -40,6 +42,7 @@ namespace TicTacToe.Application.Games.Commands
         {
             var existingPlayer = game.GamePlayers.FirstOrDefault(gp => gp.UserId == request.UserId);
 
+            // Check if the user is already a player in the game
             if (existingPlayer != null)
             {
                 throw new OperationInValidException("User is already a player in the game.");
@@ -49,6 +52,7 @@ namespace TicTacToe.Application.Games.Commands
                     .Where(gp => gp.UserId == request.UserId && gp.Game.Status == GameStatus.InProgress)
                     .ToListAsync(cancellationToken);
 
+            // Check if the user is already playing another game
             if (currentUserGames.Count > 0)
             {
                 throw new OperationInValidException("User already playing another game");
@@ -56,6 +60,7 @@ namespace TicTacToe.Application.Games.Commands
 
             var firstPlayer = game.GamePlayers.FirstOrDefault();
 
+            // Check if the first player is playing another game
             if (firstPlayer != null)
             {
                 var fetchUserGames = await entityContext.GamePlayer.Include(gp => gp.Game)

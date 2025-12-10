@@ -9,6 +9,8 @@ using System.Threading.Tasks;
 
 namespace TicTacToe.Infrastructure.SignalR
 {
+
+    // Adding user id for the SignalR connections to identify users
     public class SignalRUserIdProvider : IUserIdProvider
     {
         public string GetUserId(HubConnectionContext connection)

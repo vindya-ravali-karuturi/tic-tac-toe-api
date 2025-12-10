@@ -19,12 +19,18 @@ namespace TicTacToe.Infrastructure
             services.AddDbContext<EntityContext>(opt =>
                 opt.UseSqlServer(configuration.GetConnectionString("Entities")));
 
-            services.AddSignalR();
+            services.AddSignalR(options =>
+            {
+                options.KeepAliveInterval = TimeSpan.FromSeconds(10);
+            });
 
             services.AddScoped<IEntityContext>(provider => provider.GetRequiredService<EntityContext>());
             services.AddTransient<ITokenGeneratorService, TokenGeneratorService>();
             services.AddSingleton<IHubNotifier, SignalRGameNotifier>();
             services.AddSingleton<IUserIdProvider, SignalRUserIdProvider>();
+
+            // Hosted service for declaring other user as winner when opponent disconnects
+            services.AddHostedService<ConnectionWatchdog>();
 
             return services;
         }

@@ -20,6 +20,7 @@ namespace TicTacToe.Api.Controllers
             _mediator = mediator;
         }
 
+        // Get Game by Id
         [HttpGet("{gameId}")]
         public async Task<ActionResult<GameDto>> GetGameById(Guid gameId)
         {
@@ -27,6 +28,7 @@ namespace TicTacToe.Api.Controllers
             return Ok(response);
         }
 
+        // Create a new Game
         [HttpPost]
         public async Task<ActionResult<GameDto>> CreateGame([FromBody] GameDto game)
         {
@@ -34,6 +36,7 @@ namespace TicTacToe.Api.Controllers
             return StatusCode(201, response);
         }
 
+        // Get all Games with filtering
         [HttpPost("search")]
         public async Task<ActionResult<List<GameDto>>> GetAllGames([FromBody] GameSearchDto filter)
         {
@@ -41,6 +44,7 @@ namespace TicTacToe.Api.Controllers
             return Ok(response);
         }
 
+        // Join a Game
         [HttpPost("{gameId}/join")]
         public async Task<ActionResult<List<GameDto>>> JoinGame([FromBody] Guid userId, Guid gameId)
         {
@@ -48,6 +52,7 @@ namespace TicTacToe.Api.Controllers
             return Ok(response);
         }
 
+        // Make a Move
         [HttpPost("{gameId}/move")]
         public async Task<ActionResult<GameDto>> MakeMove([FromBody] MakeMoveDto moveDto, Guid gameId)
         {
@@ -55,6 +60,7 @@ namespace TicTacToe.Api.Controllers
             return Ok(response);
         }
 
+        // Exit a Game
         [HttpPost("{gameId}/user/{userId}/exit")]
         public async Task<ActionResult<GameDto>> ExitGame(Guid gameId, Guid userId)
         {

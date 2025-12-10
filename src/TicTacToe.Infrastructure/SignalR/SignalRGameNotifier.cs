@@ -7,8 +7,6 @@ namespace TicTacToe.Infrastructure.SignalR
     public class SignalRGameNotifier : IHubNotifier
     {
         private readonly IHubContext<GameHub> _hubContext;
-
-        // HubContext is injected here, in Infrastructure layer
         public SignalRGameNotifier(IHubContext<GameHub> hubContext)
         {
             _hubContext = hubContext;

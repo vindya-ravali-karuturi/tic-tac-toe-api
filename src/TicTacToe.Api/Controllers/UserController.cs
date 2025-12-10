@@ -18,6 +18,7 @@ namespace TicTacToe.Api.Controllers
             _mediator = mediator;
         }
 
+        // User Registration
         [HttpPost("register")]
         public async Task<IActionResult> RegisterUser([FromBody] RegisterUserDto user)
         {
@@ -25,6 +26,7 @@ namespace TicTacToe.Api.Controllers
             return Ok("User registered successfully");
         }
 
+        // User Login
         [HttpPost("login")]
         public async Task<ActionResult<LoginResponseDto>> LoginUser([FromBody] LoginUserDto user)
         {
@@ -32,6 +34,7 @@ namespace TicTacToe.Api.Controllers
             return Ok(response);
         }
 
+        // User Logout
         [HttpPost("{userId}/logout")]
         public async Task<ActionResult<bool>> LogoutUser(string userId)
         {

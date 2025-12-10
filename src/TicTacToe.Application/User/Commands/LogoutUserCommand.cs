@@ -6,17 +6,19 @@ using TicTacToe.Domain.Entities;
 
 namespace TicTacToe.Application.User.Commands
 {
-    public record LogoutUserCommand(string UserId) : IRequest<bool>;
+    public record LogoutUserCommand(string UserId, bool logoutUser = true) : IRequest<bool>;
 
     public class LogoutUserCommandHandler(IEntityContext entityContext, IHubNotifier hubNotifier) : IRequestHandler<LogoutUserCommand, bool>
     {
         public async Task<bool> Handle(LogoutUserCommand request, CancellationToken cancellationToken)
         {
-
+            // Check for active game
             var gameId = await GetUserActiveGame(request.UserId);
             var selectedUser = await entityContext.Users.FirstOrDefaultAsync(u => u.Id.ToString() == request.UserId, cancellationToken);
 
             var users = Array.Empty<string>();
+
+            // If active game found, set status to completed and set opponent as winner
             if (gameId != null)
             {
                 var game = await entityContext.Game
@@ -32,11 +34,12 @@ namespace TicTacToe.Application.User.Commands
                 }                
             }
             
-            if (selectedUser != null)
+            if (selectedUser != null && request.logoutUser == true)
             {
                 selectedUser.IsLoggedIn = false;
             }
             await entityContext.SaveChangesAsync(cancellationToken);
+            // Notify players about game exit
             await hubNotifier.NotifyMove(users, null);
             return true;
         }
